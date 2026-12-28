@@ -1,0 +1,320 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'mhzonesante@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptUrl(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is string
+        && data[key].size() <= maxLen
+        && (data[key] == '' || data[key].matches('^(https://|/)[^\\s]+$'))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidReservationShape(data) {
+      return data.reference is string
+        && data.reference.size() >= 6
+        && data.reference.size() <= 16
+        && data.reference.matches('^[A-Z0-9-]+$')
+        && data.lastName is string
+        && data.lastName.size() >= 1
+        && data.lastName.size() <= 80
+        && data.firstName is string
+        && data.firstName.size() >= 1
+        && data.firstName.size() <= 80
+        && data.phone is string
+        && data.phone.size() >= 6
+        && data.phone.size() <= 30
+        && data.phone.matches('^[0-9+\\s().-]{6,30}$')
+        && data.email is string
+        && data.email.size() <= 120
+        && data.adults is int
+        && data.adults >= 1
+        && data.adults <= 40
+        && data.children is int
+        && data.children >= 0
+        && data.children <= 30
+        && data.totalGuests is int
+        && data.totalGuests == data.adults + data.children
+        && data.specialRequest is string
+        && data.specialRequest.size() <= 600
+        && data.status in ['pending', 'confirmed', 'cancelled']
+        && data.internalNote is string
+        && data.internalNote.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactReservationKeys(data) {
+      return data.keys().hasAll([
+        'reference',
+        'lastName',
+        'firstName',
+        'phone',
+        'email',
+        'adults',
+        'children',
+        'totalGuests',
+        'specialRequest',
+        'status',
+        'internalNote',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'reference',
+        'lastName',
+        'firstName',
+        'phone',
+        'email',
+        'adults',
+        'children',
+        'totalGuests',
+        'specialRequest',
+        'status',
+        'internalNote',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidEventSettings(data) {
+      return data.keys().hasAll([
+        'schedule',
+        'price',
+        'menu',
+        'address',
+        'program',
+        'contactPhone',
+        'whatsappNote',
+        'updatedAt',
+        'updatedBy'
+      ]) && data.keys().hasOnly([
+        'schedule',
+        'price',
+        'menu',
+        'address',
+        'program',
+        'contactPhone',
+        'whatsappNote',
+        'brandName',
+        'eventTitle',
+        'eventYear',
+        'eventSubtitle',
+        'eventDateLabel',
+        'countdownTarget',
+        'countdownReachedText',
+        'ctaLabel',
+        'ctaCaption',
+        'marqueeText',
+        'invitationKicker',
+        'invitationTitle',
+        'invitationBody',
+        'invitationBadgeLabel',
+        'invitationBadgeDate',
+        'maisonKicker',
+        'maisonTitle',
+        'maisonBody',
+        'maisonCard1Title',
+        'maisonCard1Subtitle',
+        'maisonCard2Title',
+        'maisonCard2Subtitle',
+        'menuTitle',
+        'menuSubtitle',
+        'menuNoticeLabel',
+        'menuNoticeText',
+        'soireeKicker',
+        'soireeTitle',
+        'soireeBody',
+        'pillar1Title',
+        'pillar1Text',
+        'pillar2Title',
+        'pillar2Text',
+        'pillar3Title',
+        'pillar3Text',
+        'shareKicker',
+        'shareTitle',
+        'shareBody',
+        'finaleSubtitle',
+        'logoUrl',
+        'heroBackgroundUrl',
+        'invitationPhotoUrl',
+        'maisonPhoto1Url',
+        'maisonPhoto2Url',
+        'soireePhotoUrl',
+        'finaleBackgroundUrl',
+        'updatedAt',
+        'updatedBy'
+      ])
+      && data.schedule is string && data.schedule.size() <= 160
+      && data.price is string && data.price.size() <= 160
+      && data.menu is string && data.menu.size() <= 2400
+      && data.address is string && data.address.size() <= 260
+      && data.program is string && data.program.size() <= 1200
+      && data.contactPhone is string && data.contactPhone.size() <= 40
+      && data.whatsappNote is string && data.whatsappNote.size() <= 300
+      && isOptStr(data, 'brandName', 60)
+      && isOptStr(data, 'eventTitle', 80)
+      && isOptStr(data, 'eventYear', 40)
+      && isOptStr(data, 'eventSubtitle', 120)
+      && isOptStr(data, 'eventDateLabel', 80)
+      && isOptStr(data, 'countdownTarget', 32)
+      && isOptStr(data, 'countdownReachedText', 80)
+      && isOptStr(data, 'ctaLabel', 50)
+      && isOptStr(data, 'ctaCaption', 140)
+      && isOptStr(data, 'marqueeText', 400)
+      && isOptStr(data, 'invitationKicker', 60)
+      && isOptStr(data, 'invitationTitle', 140)
+      && isOptStr(data, 'invitationBody', 1200)
+      && isOptStr(data, 'invitationBadgeLabel', 40)
+      && isOptStr(data, 'invitationBadgeDate', 40)
+      && isOptStr(data, 'maisonKicker', 80)
+      && isOptStr(data, 'maisonTitle', 120)
+      && isOptStr(data, 'maisonBody', 600)
+      && isOptStr(data, 'maisonCard1Title', 60)
+      && isOptStr(data, 'maisonCard1Subtitle', 60)
+      && isOptStr(data, 'maisonCard2Title', 60)
+      && isOptStr(data, 'maisonCard2Subtitle', 60)
+      && isOptStr(data, 'menuTitle', 80)
+      && isOptStr(data, 'menuSubtitle', 120)
+      && isOptStr(data, 'menuNoticeLabel', 80)
+      && isOptStr(data, 'menuNoticeText', 360)
+      && isOptStr(data, 'soireeKicker', 60)
+      && isOptStr(data, 'soireeTitle', 120)
+      && isOptStr(data, 'soireeBody', 600)
+      && isOptStr(data, 'pillar1Title', 40)
+      && isOptStr(data, 'pillar1Text', 240)
+      && isOptStr(data, 'pillar2Title', 40)
+      && isOptStr(data, 'pillar2Text', 240)
+      && isOptStr(data, 'pillar3Title', 40)
+      && isOptStr(data, 'pillar3Text', 240)
+      && isOptStr(data, 'shareKicker', 60)
+      && isOptStr(data, 'shareTitle', 120)
+      && isOptStr(data, 'shareBody', 400)
+      && isOptStr(data, 'finaleSubtitle', 120)
+      && isOptUrl(data, 'logoUrl', 500)
+      && isOptUrl(data, 'heroBackgroundUrl', 500)
+      && isOptUrl(data, 'invitationPhotoUrl', 500)
+      && isOptUrl(data, 'maisonPhoto1Url', 500)
+      && isOptUrl(data, 'maisonPhoto2Url', 500)
+      && isOptUrl(data, 'soireePhotoUrl', 500)
+      && isOptUrl(data, 'finaleBackgroundUrl', 500)
+      && data.updatedAt is timestamp
+      && data.updatedAt == request.time
+      && data.updatedBy is string
+      && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminDoc(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && data.uid is string
+        && data.uid == uid
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection: reservations ---
+    // Public: CREATE ONLY (strict pending status, empty internal note, exact keys).
+    // No public GET, LIST, UPDATE, or DELETE — PII is strictly isolated to admins.
+    match /reservations/{reservationId} {
+      allow create: if isValidId(reservationId)
+        && hasExactReservationKeys(incoming())
+        && isValidReservationShape(incoming())
+        && incoming().status == 'pending'
+        && incoming().internalNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow get: if isValidId(reservationId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow update: if isValidId(reservationId)
+        && isAdmin()
+        && isValidReservationShape(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().reference == existing().reference
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'lastName',
+          'firstName',
+          'phone',
+          'email',
+          'adults',
+          'children',
+          'totalGuests',
+          'specialRequest',
+          'status',
+          'internalNote',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(reservationId) && isAdmin();
+    }
+
+    // --- Collection: eventSettings ---
+    // Public can GET only the single 'nye2027' event configuration document.
+    match /eventSettings/{settingId} {
+      allow get: if settingId == 'nye2027';
+      allow list: if false;
+      allow create, update: if isValidId(settingId)
+        && settingId == 'nye2027'
+        && isAdmin()
+        && isValidEventSettings(incoming());
+      allow delete: if false;
+    }
+
+    // --- Collection: admins ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isVerified() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create, update: if isValidId(uid)
+        && isAdmin()
+        && isValidAdminDoc(incoming(), uid);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

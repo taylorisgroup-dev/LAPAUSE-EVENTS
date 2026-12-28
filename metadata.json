@@ -1,0 +1,6 @@
+{
+  "name": "LA PAUSE — New Year's 2027",
+  "description": "Invitation digitale et demande de réservation pour le réveillon du Nouvel An le 31 décembre 2026 au restaurant La Pause, pour célébrer le passage à 2027.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

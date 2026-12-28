@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Demande de réservation pour un événement au restaurant tunisien et italien La Pause.",
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "maxLength": 16,
+          "minLength": 6,
+          "pattern": "^[A-Z0-9-]+$",
+          "description": "Identifiant unique lisible (ex. LP27-XXXXXX)."
+        },
+        "lastName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nom de famille du client."
+        },
+        "firstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Prénom du client."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30,
+          "pattern": "^[0-9+\\s().-]{6,30}$",
+          "description": "Numéro de téléphone obligatoire."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Adresse e-mail facultative."
+        },
+        "adults": {
+          "type": "integer",
+          "description": "Nombre d'adultes (1 à 40)."
+        },
+        "children": {
+          "type": "integer",
+          "description": "Nombre d'enfants (0 à 30)."
+        },
+        "totalGuests": {
+          "type": "integer",
+          "description": "Nombre total de convives égal à adults + children."
+        },
+        "specialRequest": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Remarque particulière facultative du client."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"],
+          "description": "Statut de la demande (toujours 'pending' à la création publique)."
+        },
+        "internalNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Note interne réservée à l'équipe (vide à la création publique)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création (request.time, immuable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de dernière mise à jour (request.time)."
+        }
+      },
+      "required": [
+        "reference",
+        "lastName",
+        "firstName",
+        "phone",
+        "email",
+        "adults",
+        "children",
+        "totalGuests",
+        "specialRequest",
+        "status",
+        "internalNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventSettings": {
+      "title": "EventSettings",
+      "description": "Contenu complet, menu, titres, dates et URLs de photos (sans base64) administrables en temps réel pour réutiliser le site à chaque événement de l'année.",
+      "type": "object",
+      "properties": {
+        "schedule": { "type": "string", "maxLength": 160 },
+        "price": { "type": "string", "maxLength": 160 },
+        "menu": { "type": "string", "maxLength": 2400 },
+        "address": { "type": "string", "maxLength": 260 },
+        "program": { "type": "string", "maxLength": 1200 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "whatsappNote": { "type": "string", "maxLength": 300 },
+        "brandName": { "type": "string", "maxLength": 60 },
+        "eventTitle": { "type": "string", "maxLength": 80 },
+        "eventYear": { "type": "string", "maxLength": 40 },
+        "eventSubtitle": { "type": "string", "maxLength": 120 },
+        "eventDateLabel": { "type": "string", "maxLength": 80 },
+        "countdownTarget": { "type": "string", "maxLength": 32 },
+        "countdownReachedText": { "type": "string", "maxLength": 80 },
+        "ctaLabel": { "type": "string", "maxLength": 50 },
+        "ctaCaption": { "type": "string", "maxLength": 140 },
+        "marqueeText": { "type": "string", "maxLength": 400 },
+        "invitationKicker": { "type": "string", "maxLength": 60 },
+        "invitationTitle": { "type": "string", "maxLength": 140 },
+        "invitationBody": { "type": "string", "maxLength": 1200 },
+        "invitationBadgeLabel": { "type": "string", "maxLength": 40 },
+        "invitationBadgeDate": { "type": "string", "maxLength": 40 },
+        "maisonKicker": { "type": "string", "maxLength": 80 },
+        "maisonTitle": { "type": "string", "maxLength": 120 },
+        "maisonBody": { "type": "string", "maxLength": 600 },
+        "maisonCard1Title": { "type": "string", "maxLength": 60 },
+        "maisonCard1Subtitle": { "type": "string", "maxLength": 60 },
+        "maisonCard2Title": { "type": "string", "maxLength": 60 },
+        "maisonCard2Subtitle": { "type": "string", "maxLength": 60 },
+        "menuTitle": { "type": "string", "maxLength": 80 },
+        "menuSubtitle": { "type": "string", "maxLength": 120 },
+        "menuNoticeLabel": { "type": "string", "maxLength": 80 },
+        "menuNoticeText": { "type": "string", "maxLength": 360 },
+        "soireeKicker": { "type": "string", "maxLength": 60 },
+        "soireeTitle": { "type": "string", "maxLength": 120 },
+        "soireeBody": { "type": "string", "maxLength": 600 },
+        "pillar1Title": { "type": "string", "maxLength": 40 },
+        "pillar1Text": { "type": "string", "maxLength": 240 },
+        "pillar2Title": { "type": "string", "maxLength": 40 },
+        "pillar2Text": { "type": "string", "maxLength": 240 },
+        "pillar3Title": { "type": "string", "maxLength": 40 },
+        "pillar3Text": { "type": "string", "maxLength": 240 },
+        "shareKicker": { "type": "string", "maxLength": 60 },
+        "shareTitle": { "type": "string", "maxLength": 120 },
+        "shareBody": { "type": "string", "maxLength": 400 },
+        "finaleSubtitle": { "type": "string", "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 500, "pattern": "^(|(https://|/)[^\\s]+)$" },
+        "heroBackgroundUrl": { "type": "string", "maxLength": 500, "pattern": "^(|(https://|/)[^\\s]+)$" },
+        "invitationPhotoUrl": { "type": "string", "maxLength": 500, "pattern": "^(|(https://|/)[^\\s]+)$" },
+        "maisonPhoto1Url": { "type": "string", "maxLength": 500, "pattern": "^(|(https://|/)[^\\s]+)$" },
+        "maisonPhoto2Url": { "type": "string", "maxLength": 500, "pattern": "^(|(https://|/)[^\\s]+)$" },
+        "soireePhotoUrl": { "type": "string", "maxLength": 500, "pattern": "^(|(https://|/)[^\\s]+)$" },
+        "finaleBackgroundUrl": { "type": "string", "maxLength": 500, "pattern": "^(|(https://|/)[^\\s]+)$" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "schedule",
+        "price",
+        "menu",
+        "address",
+        "program",
+        "contactPhone",
+        "whatsappNote",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Compte administrateur autorisé à accéder au back-office.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Création publique uniquement ; lecture, modification et suppression réservées aux administrateurs authentifiés."
+    },
+    "/eventSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/EventSettings" },
+      "description": "Lecture publique du document 'nye2027' uniquement ; écriture réservée aux administrateurs."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Liste des administrateurs autorisés."
+    }
+  }
+}
