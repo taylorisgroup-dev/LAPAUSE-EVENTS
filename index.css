@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette officielle LA PAUSE — Velours Émeraude & Or Antique */
+  --color-emeraude-nuit: #031814;
+  --color-emeraude-sombre: #05261f;
+  --color-emeraude-velours: #083d32;
+  --color-emeraude-riche: #0d5243;
+  --color-or-antique: #d4ad58;
+  --color-or-brosse: #e7c97e;
+  --color-or-lumiere: #f6e3aa;
+  --color-or-patine: #9e7730;
+  --color-cuivre: #c47a43;
+  --color-ivoire: #faf5e8;
+  --color-ivoire-doux: #e5ddc8;
+  --color-ivoire-muted: #b0c2bc;
+
+  /* Typography */
+  --font-script: "Great Vibes", "Cormorant Garamond", cursive;
+  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-emeraude-nuit);
+    color: var(--color-ivoire);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-emeraude-nuit);
+    color: var(--color-ivoire);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-or-brosse);
+    outline-offset: 2px;
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Official brushed gold foil text matching La Pause logo & posters */
+.gold-metallic-text {
+  background: linear-gradient(
+    180deg,
+    #faecc2 0%,
+    #e5c372 34%,
+    #ba8f3b 66%,
+    #f2db9b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Prevents Great Vibes calligraphic ascenders/descenders from being clipped by background-clip:text */
+.script-gold {
+  display: inline-block;
+  font-family: var(--font-script);
+  line-height: 1.32;
+  padding-top: 0.24em;
+  padding-bottom: 0.14em;
+  padding-inline: 0.16em;
+  background: linear-gradient(
+    180deg,
+    #faecc2 0%,
+    #e5c372 38%,
+    #ba8f3b 68%,
+    #f2db9b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle Tunisian zellige / mashrabiya golden lattice watermark */
+.mashrabiya-pattern {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(231, 201, 126, 0.08) 1px, transparent 1.2px),
+    linear-gradient(45deg, transparent 48.2%, rgba(212, 173, 88, 0.065) 49.4%, rgba(212, 173, 88, 0.065) 50.6%, transparent 51.8%),
+    linear-gradient(-45deg, transparent 48.2%, rgba(212, 173, 88, 0.065) 49.4%, rgba(212, 173, 88, 0.065) 50.6%, transparent 51.8%);
+  background-size: 46px 46px;
+}
+
+/* Real photorealistic emerald silk-satin drapery inspired by opera houses & La Pause visuals */
+.emerald-drape-bg {
+  background-color: #031a15;
+  background-image:
+    linear-gradient(180deg, rgba(2, 20, 16, 0.72) 0%, rgba(4, 32, 25, 0.56) 50%, rgba(2, 18, 14, 0.84) 100%),
+    radial-gradient(ellipse 80% 55% at 50% 10%, rgba(212, 173, 88, 0.08) 0%, transparent 65%),
+    url('/src/assets/images/emerald_silk_texture_1798472616874.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.emerald-deep-bg {
+  background-color: #021612;
+  background-image:
+    linear-gradient(180deg, rgba(2, 20, 16, 0.86) 0%, rgba(3, 26, 21, 0.74) 50%, rgba(2, 16, 13, 0.9) 100%),
+    url('/src/assets/images/emerald_silk_texture_1798472616874.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.satin-opera-bg {
+  background-color: #021612;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 50% 42%, rgba(3, 24, 20, 0.45) 0%, rgba(2, 16, 13, 0.82) 100%),
+    url('/src/assets/images/opera_satin_curtain_1798472598390.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Official logo is a native transparent PNG cutout */
+.logo-blend {
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.55));
+}
+
+/* Subtle velvet print grain */
+.film-grain {
+  background-image: radial-gradient(rgba(250, 245, 232, 0.04) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+
+.champagne-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(212, 173, 88, 0) 0%,
+    rgba(231, 201, 126, 0.78) 50%,
+    rgba(212, 173, 88, 0) 100%
+  );
+}
+
+/* Shimmer antique gold CTA button */
+.btn-champagne {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #b88e3d 0%, #ecd086 48%, #b88e3d 100%);
+  color: #051c17;
+}
+
+.btn-champagne::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 251, 235, 0.52) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-champagne:hover::after {
+  transform: translateX(110%);
+}
+
+/* Slow ambient hero Ken Burns zoom */
+@keyframes kenBurns {
+  0% {
+    transform: scale(1.02);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurns 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Kinetic editorial marquee ribbon */
+@keyframes marqueeSlide {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeSlide 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Scroll cue hairline drift */
+@keyframes scrollDrift {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-drift {
+  animation: scrollDrift 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-ken-burns,
+  .animate-marquee,
+  .animate-scroll-drift {
+    animation: none;
+  }
+
+  .btn-champagne::after {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
